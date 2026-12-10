@@ -91,7 +91,7 @@ repositories {
     mavenCentral()
     maven("https://thedarkcolour.github.io/KotlinForForge") // Kotlin for Forge
     maven("https://maven.terraformersmc.com") // EMI
-    maven("https://api.modrinth.com/maven") // Kotlin for Forge (Runtime)
+    maven("https://api.modrinth.com/maven") // Kotlin for Forge (Runtime), Carry On
     maven("https://maven.firstdark.dev/snapshots") // LDLib 2
 }
 
@@ -102,6 +102,7 @@ dependencies {
     jarJar(libs.kotlinForForge.runtime)
     localRuntime(libs.kotlinForForge.neoForge)
     localRuntime(libs.emi.neoForge)
+    localRuntime(libs.carryOn)
 
     implementation(libs.lowDragLib2.all) { isTransitive = false }
     compileOnly(libs.taffy)
