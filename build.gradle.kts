@@ -193,12 +193,15 @@ modrinth {
     gameVersions.add(libs.versions.minecraft.get())
     loaders.add("neoforge")
     changelog.set(providers.provider { changelogFor(version.toString()) })
-    syncBodyFrom.set(providers.provider { rootProject.file("README.md").takeIf { it.exists() }?.readText() ?: "" })
     dependencies {
         required.project("kotlin-for-forge")
         required.project("ldlib")
     }
 }
+
+// Minotaur reads the project at execution time, which Gradle 9's configuration cache forbids.
+tasks.matching { it.name == "modrinth" || it.name == "modrinthSyncBody" }
+    .configureEach { notCompatibleWithConfigurationCache("Minotaur reads Task.project at execution time") }
 
 val publishCurseForge = tasks.register<net.darkhax.curseforgegradle.TaskPublishCurseForge>("publishCurseForge") {
     group = "publishing"
