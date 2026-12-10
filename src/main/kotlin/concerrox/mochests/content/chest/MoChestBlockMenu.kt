@@ -13,6 +13,7 @@ import concerrox.mochests.util.setContent
 import dev.vfyjxf.taffy.style.AlignItems
 import dev.vfyjxf.taffy.style.FlexDirection
 import dev.vfyjxf.taffy.style.FlexWrap
+import net.minecraft.client.Minecraft
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -31,6 +32,22 @@ class MoChestBlockMenu(
     companion object {
         private const val ITEM_SLOT_SIZE = 18f
         internal const val SLOT_COUNT_OF_ONE_ROW = 9
+
+        private const val MAX_VISIBLE_ROWS = 10
+        private const val MIN_VISIBLE_ROWS = 3
+        private const val LABEL_HEIGHT = 9f
+
+        // Everything the panel draws outside the scrollable area: its padding, both labels and the
+        // player inventory (three rows plus the hotbar and its margin).
+        private const val CHROME_HEIGHT =
+            7f * 2 + (LABEL_HEIGHT + 2f) + (4f + LABEL_HEIGHT + 2f) + (ITEM_SLOT_SIZE * 4 + 5f)
+
+        private fun visibleRowCount(isClient: Boolean): Int {
+            // The menu is built on a dedicated server as well, and that side has no window to measure.
+            if (!isClient) return MAX_VISIBLE_ROWS
+            val availableHeight = Minecraft.getInstance().window.guiScaledHeight - CHROME_HEIGHT
+            return (availableHeight / ITEM_SLOT_SIZE).toInt().coerceIn(MIN_VISIBLE_ROWS, MAX_VISIBLE_ROWS)
+        }
 
         private fun readBlockEntityData(
             inventory: Inventory, data: RegistryFriendlyByteBuf
@@ -58,6 +75,7 @@ class MoChestBlockMenu(
         val leftItemHandler = leftBlockEntity.itemHandler
         val rightItemHandler = rightBlockEntity?.itemHandler
         val chestMaterial = (leftBlockEntity.blockState.block as MoChestBlock).chestMaterial
+        val visibleRows = visibleRowCount(inventory.player.level().isClientSide)
 
         leftBlockEntity.startOpen(inventory.player)
         rightBlockEntity?.startOpen(inventory.player)
@@ -97,7 +115,7 @@ class MoChestBlockMenu(
                     viewPort.layoutStyle { paddingAll(0f) }
                     viewContainer.layoutStyle {
                         // todo: use scroll bar size property
-                        maxHeight(ITEM_SLOT_SIZE * 10f)
+                        maxHeight(ITEM_SLOT_SIZE * visibleRows)
                         width(ITEM_SLOT_SIZE * SLOT_COUNT_OF_ONE_ROW)
                         flexDirection(FlexDirection.ROW)
                         wrap(FlexWrap.WRAP)
