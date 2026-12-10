@@ -1,4 +1,6 @@
 import net.neoforged.moddevgradle.dsl.RunModel
+import org.gradle.jvm.toolchain.JavaToolchainService
+import org.gradle.jvm.toolchain.JvmVendorSpec
 import org.slf4j.event.Level
 
 plugins {
@@ -15,6 +17,8 @@ group = "concerrox.mochests"
 base.archivesName = "mo-chests-neoforge-${libs.versions.minecraft.get()}"
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+// The hot swap agent arguments below are JetBrains JDK specific, so pin the toolchain vendor.
+java.toolchain.vendor = JvmVendorSpec.JETBRAINS
 sourceSets.main.get().resources { srcDir("src/generated/resources") }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -66,6 +70,16 @@ neoForge {
         }
     }
 
+}
+
+// ModDevGradle forwards only the language version to the run tasks, so pin their launcher as well.
+// Without this, the hot swap arguments above reach a JVM that rejects them.
+val runsJavaLauncher = the<JavaToolchainService>().launcherFor {
+    languageVersion = JavaLanguageVersion.of(21)
+    vendor = JvmVendorSpec.JETBRAINS
+}
+tasks.withType<JavaExec>().configureEach {
+    javaLauncher = runsJavaLauncher
 }
 
 val localRuntime by configurations.creating
