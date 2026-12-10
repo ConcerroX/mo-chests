@@ -3,7 +3,6 @@ package concerrox.mochests.content.chest
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Axis
-import concerrox.mochests.Minecraft
 import concerrox.mochests.id
 import concerrox.mochests.registry.ModBlocks
 import net.minecraft.client.model.geom.ModelLayers
@@ -14,6 +13,7 @@ import net.minecraft.client.renderer.Sheets
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BrightnessCombiner
+import net.minecraft.client.renderer.entity.ItemRenderer
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.resources.model.Material
 import net.minecraft.core.Direction
@@ -40,6 +40,7 @@ class MoChestBlockEntityRenderer<T : MoChestBlockEntity>(context: BlockEntityRen
     private val doubleRightLid: ModelPart
     private val doubleRightBottom: ModelPart
     private val doubleRightLock: ModelPart
+    private val itemRenderer: ItemRenderer = context.itemRenderer
     private var xmasTextures = false
 
     init {
@@ -181,7 +182,6 @@ class MoChestBlockEntityRenderer<T : MoChestBlockEntity>(context: BlockEntityRen
         blockEntity: T, poseStack: PoseStack, bufferSource: MultiBufferSource, packedLight: Int
     ) {
         val level = blockEntity.level ?: return
-        val itemRenderer = Minecraft.itemRenderer
         val state = blockEntity.blockState
         val facing = state.getValue(ChestBlock.FACING)
 

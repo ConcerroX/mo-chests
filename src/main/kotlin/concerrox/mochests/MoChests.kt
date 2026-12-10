@@ -15,7 +15,6 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.fml.config.ModConfig
 import net.neoforged.neoforge.common.NeoForge
 
-internal val Minecraft = net.minecraft.client.Minecraft.getInstance()
 internal fun id(path: String) = ResourceLocation.fromNamespaceAndPath(MoChests.MOD_ID, path)
 
 @Mod(MoChests.MOD_ID)
