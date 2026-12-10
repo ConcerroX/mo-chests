@@ -104,7 +104,8 @@ dependencies {
     localRuntime(libs.emi.neoForge)
 
     implementation(libs.lowDragLib2.all) { isTransitive = false }
-    compileOnly(libs.yoga)
+    compileOnly(libs.taffy)
+    localRuntime(libs.taffy)
 }
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
@@ -120,7 +121,7 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "mod_authors" to "ConcerroX",
         "mod_description" to "Lorem ipsum dolor amet. ",
         "kff_version_range" to "[${libs.kotlinForForge.neoForge.get().version},)",
-        "ldlib2_version_range" to "[2,)",
+        "ldlib2_version_range" to "[${libs.lowDragLib2.get().version},)",
     )
     inputs.properties(replaceProperties)
     expand(replaceProperties)
