@@ -18,6 +18,9 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 @OnlyIn(Dist.CLIENT)
 object ClientModEventHandler {
 
+    // Constructed on first use: Minecraft is not available yet when the client extensions are registered.
+    private val chestItemRenderer by lazy { MoChestBlockItemRenderer() }
+
     @SubscribeEvent
     fun onRegisterEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
         event.registerBlockEntityRenderer(ModBlockEntityTypes.CHEST.get(), ::MoChestBlockEntityRenderer)
@@ -27,7 +30,7 @@ object ClientModEventHandler {
     fun onRegisterClientExtensions(event: RegisterClientExtensionsEvent) {
         event.registerItem(
             object : IClientItemExtensions {
-                override fun getCustomRenderer() = MoChestBlockItemRenderer()
+                override fun getCustomRenderer() = chestItemRenderer
             },
             ModItems.IRON_CHEST,
             ModItems.GOLD_CHEST,
