@@ -1,11 +1,14 @@
 package concerrox.mochests.content.chest
 
+import com.lowdragmc.lowdraglib2.gui.holder.IModularUIHolderMenu
 import com.lowdragmc.lowdraglib2.gui.ui.UIElement
 import com.lowdragmc.lowdraglib2.gui.ui.data.ScrollDisplay
 import com.lowdragmc.lowdraglib2.gui.ui.elements.ItemSlot
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Label
 import com.lowdragmc.lowdraglib2.gui.ui.elements.ScrollerView
 import com.lowdragmc.lowdraglib2.gui.ui.elements.inventory.InventorySlots
+import com.lowdragmc.lowdraglib2.gui.ui.event.UIEvent
+import com.lowdragmc.lowdraglib2.gui.ui.event.UIEventDispatcher
 import com.lowdragmc.lowdraglib2.gui.ui.style.StylesheetManager
 import concerrox.mochests.registry.ModMenuTypes
 import concerrox.mochests.util.layoutStyle
@@ -20,6 +23,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
+import net.neoforged.neoforge.items.ItemStackHandler
 
 class MoChestBlockMenu(
     containerId: Int, inventory: Inventory, internal val blockEntityPair: Pair<MoChestBlockEntity, MoChestBlockEntity?>
@@ -37,6 +41,10 @@ class MoChestBlockMenu(
         private const val MIN_VISIBLE_ROWS = 3
         private const val LABEL_HEIGHT = 9f
 
+        // Carries the landing slot index of a quick move in UIEvent.customData.
+        internal const val EVENT_QUICK_MOVE_LANDED = "mo_chests:quickMoveLanded"
+        private const val EVENT_QUICK_MOVE_LANDED_TARGET = "mo_chests_chest_scroller"
+
         // Everything the panel draws outside the scrollable area: its padding, both labels and the
         // player inventory (three rows plus the hotbar and its margin).
         private const val CHROME_HEIGHT =
@@ -47,6 +55,34 @@ class MoChestBlockMenu(
             if (!isClient) return MAX_VISIBLE_ROWS
             val availableHeight = Minecraft.getInstance().window.guiScaledHeight - CHROME_HEIGHT
             return (availableHeight / ITEM_SLOT_SIZE).toInt().coerceIn(MIN_VISIBLE_ROWS, MAX_VISIBLE_ROWS)
+        }
+
+        /**
+         * Predicts the slot [moveItemStackTo] would fill first, so the view can scroll to it. Mirrors
+         * the engine's order: a stack that can merge wins over an empty slot, scanning from the start.
+         *
+         * @return the slot index within the chest slots, or -1 when nothing would fit.
+         */
+        private fun predictLandingSlot(handlers: List<ItemStackHandler>, stack: ItemStack): Int {
+            var offset = 0
+            for (handler in handlers) {
+                for (slot in 0..<handler.slots) {
+                    val existing = handler.getStackInSlot(slot)
+                    val limit = minOf(existing.maxStackSize, handler.getSlotLimit(slot))
+                    if (existing.count in 1..<limit && ItemStack.isSameItemSameComponents(existing, stack)) {
+                        return offset + slot
+                    }
+                }
+                offset += handler.slots
+            }
+            offset = 0
+            for (handler in handlers) {
+                for (slot in 0..<handler.slots) {
+                    if (handler.getStackInSlot(slot).isEmpty) return offset + slot
+                }
+                offset += handler.slots
+            }
+            return -1
         }
 
         private fun readBlockEntityData(
@@ -100,6 +136,11 @@ class MoChestBlockMenu(
                     textStyle { it.textShadow(false).textColor(4210752) }
                 },
                 ScrollerView().apply {
+                    setId(EVENT_QUICK_MOVE_LANDED_TARGET)
+                    addEventListener(EVENT_QUICK_MOVE_LANDED) { event ->
+                        val landingSlot = event.customData as? Int ?: return@addEventListener
+                        scrollToLandingSlot(this, landingSlot)
+                    }
                     for (i in 0..<leftItemHandler.slots) {
                         addScrollViewChildren(ItemSlot().bind(leftItemHandler, i))
                     }
@@ -141,6 +182,24 @@ class MoChestBlockMenu(
         }
     }
 
+    private fun scrollToLandingSlot(scroller: ScrollerView, landingSlot: Int) {
+        val itemSlot = (this as IModularUIHolderMenu).getItemSlot(slots.getOrNull(landingSlot) ?: return)
+            ?: return
+        scroller.scrollToChildDelayed(itemSlot)
+    }
+
+    private fun dispatchQuickMoveLanded(player: Player, landingSlot: Int) {
+        if (!player.level().isClientSide) return
+        val root = (this as IModularUIHolderMenu).modularUI?.ui?.rootElement ?: return
+        val scroller = root.selectId(EVENT_QUICK_MOVE_LANDED_TARGET, ScrollerView::class.java).findFirst().orElse(null)
+            ?: return
+        // Purely a client concern: no server listener is registered for it, and it must not go over the wire.
+        UIEvent.create(EVENT_QUICK_MOVE_LANDED).apply {
+            target = scroller
+            customData = landingSlot
+        }.let { UIEventDispatcher.dispatchEvent(it, true, true, false) }
+    }
+
     override fun quickMoveStack(
         player: Player, index: Int
     ): ItemStack {
@@ -164,9 +223,15 @@ class MoChestBlockMenu(
         }
         // 从玩家背包 箱子
         else {
+            // Predicted before the move, since the engine only reports whether anything was moved.
+            val landingSlot = predictLandingSlot(
+                listOfNotNull(leftBlockEntity.itemHandler, rightBlockEntity?.itemHandler),
+                stackInSlot.copy()
+            )
             if (!moveItemStackTo(stackInSlot, 0, containerSlotCount, false)) {
                 return ItemStack.EMPTY
             }
+            if (landingSlot >= 0) dispatchQuickMoveLanded(player, landingSlot)
         }
         if (stackInSlot.isEmpty) {
             slot.set(ItemStack.EMPTY)
