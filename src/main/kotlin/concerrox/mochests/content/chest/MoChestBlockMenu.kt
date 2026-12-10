@@ -10,6 +10,7 @@ import com.lowdragmc.lowdraglib2.gui.ui.style.StylesheetManager
 import concerrox.mochests.registry.ModMenuTypes
 import concerrox.mochests.util.layoutStyle
 import concerrox.mochests.util.setContent
+import dev.vfyjxf.taffy.style.AlignItems
 import dev.vfyjxf.taffy.style.FlexDirection
 import dev.vfyjxf.taffy.style.FlexWrap
 import net.minecraft.network.RegistryFriendlyByteBuf
@@ -56,6 +57,7 @@ class MoChestBlockMenu(
     init {
         val leftItemHandler = leftBlockEntity.itemHandler
         val rightItemHandler = rightBlockEntity?.itemHandler
+        val chestMaterial = (leftBlockEntity.blockState.block as MoChestBlock).chestMaterial
 
         leftBlockEntity.startOpen(inventory.player)
         rightBlockEntity?.startOpen(inventory.player)
@@ -64,7 +66,7 @@ class MoChestBlockMenu(
             if (rightBlockEntity.hasCustomName()) {
                 rightBlockEntity.customName
             } else {
-                (leftBlockEntity.blockState.block as MoChestBlock).chestMaterial.translationKeyLarge.toComponent()
+                chestMaterial.translationKeyLarge.toComponent()
             }
         } else {
             leftBlockEntity.displayName
@@ -88,7 +90,10 @@ class MoChestBlockMenu(
                             addScrollViewChildren(ItemSlot().bind(rightItemHandler, i))
                         }
                     }
-                    scrollerViewStyle.verticalScrollDisplay(ScrollDisplay.ALWAYS)
+                    // The glass chest only holds a single row, so it never needs a scroll bar.
+                    scrollerViewStyle.verticalScrollDisplay(
+                        if (chestMaterial == MoChestBlock.ChestMaterial.GLASS) ScrollDisplay.AUTO else ScrollDisplay.ALWAYS
+                    )
                     viewPort.layoutStyle { paddingAll(0f) }
                     viewContainer.layoutStyle {
                         // todo: use scroll bar size property
@@ -113,7 +118,7 @@ class MoChestBlockMenu(
                     textStyle { it.textShadow(false).textColor(4210752) }
                     setText("Inventory")
                 },
-                InventorySlots(),
+                InventorySlots().layoutStyle { alignItems(AlignItems.FLEX_START) },
             )
         }
     }
