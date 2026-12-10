@@ -8,11 +8,14 @@ plugins {
     id("maven-publish")
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.modDevGradle)
+    alias(libs.plugins.minotaur)
+    alias(libs.plugins.curseforgegradle)
 }
 
 val modId = "mo_chests"
+val modSlug = "mo-chests"
 val modName = "Mo’ Chests"
-version = "1.0.0"
+version = "1.1.0"
 group = "concerrox.mochests"
 base.archivesName = "mo-chests-neoforge-${libs.versions.minecraft.get()}"
 
@@ -116,11 +119,12 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "neo_version" to "[21.1,)",
         "loader_version_range" to "[4,)",
         "mod_id" to modId,
+        "mod_slug" to modSlug,
         "mod_name" to modName,
         "mod_license" to "MIT",
         "mod_version" to version,
         "mod_authors" to "ConcerroX",
-        "mod_description" to "Lorem ipsum dolor amet. ",
+        "mod_description" to "This mod added more chests to Minecraft!",
         "kff_version_range" to "[${libs.kotlinForForge.neoForge.get().version},)",
         "ldlib2_version_range" to "[${libs.lowDragLib2.get().version},)",
     )
@@ -158,3 +162,69 @@ configure<PublishingExtension> {
 tasks.build {
     dependsOn(tasks.publishToMavenLocal)
 }
+
+// region publishing
+
+val changelogFile = rootProject.file("CHANGELOG.md")
+
+/** The section of CHANGELOG.md for [version], falling back to a placeholder when it is missing. */
+fun changelogFor(version: String): String {
+    if (!changelogFile.exists()) return "No changelog was specified."
+    val lines = changelogFile.readLines()
+    val start = lines.indexOfFirst { it.startsWith("## ") && it.contains(version) }
+    if (start < 0) return "No changelog was specified."
+    return lines.drop(start + 1)
+        .takeWhile { !it.startsWith("## ") }
+        .joinToString("\n")
+        .trim()
+        .ifEmpty { "No changelog was specified." }
+}
+
+val modrinthProjectId = "mo-chests"
+val curseforgeProjectId = providers.gradleProperty("curseforgeProjectId").orNull
+
+modrinth {
+    token.set(providers.gradleProperty("modrinthToken"))
+    projectId.set(modrinthProjectId)
+    versionNumber.set(version.toString())
+    versionName.set("$modName $version")
+    versionType.set("release")
+    uploadFile.set(tasks.jar)
+    gameVersions.add(libs.versions.minecraft.get())
+    loaders.add("neoforge")
+    changelog.set(providers.provider { changelogFor(version.toString()) })
+    syncBodyFrom.set(providers.provider { rootProject.file("README.md").takeIf { it.exists() }?.readText() ?: "" })
+    dependencies {
+        required.project("kotlin-for-forge")
+        required.project("ldlib")
+    }
+}
+
+val publishCurseForge = tasks.register<net.darkhax.curseforgegradle.TaskPublishCurseForge>("publishCurseForge") {
+    group = "publishing"
+    description = "Uploads the built jar to CurseForge."
+    apiToken = providers.gradleProperty("curseforgeApiToken").orNull
+    debugMode = providers.gradleProperty("curseforgeDebug").orNull?.toBoolean() ?: false
+
+    val file = upload(curseforgeProjectId ?: "0", tasks.jar)
+    file.changelog = providers.provider { changelogFor(version.toString()) }.get()
+    file.changelogType = "markdown"
+    file.releaseType = "release"
+    file.addGameVersion(libs.versions.minecraft.get())
+    file.addModLoader("NeoForge")
+    file.addEnvironment("Client", "Server")
+    file.addRequirement("kotlin-for-forge", "ldlib")
+}
+
+tasks.register("publishMods") {
+    group = "publishing"
+    description = "Builds the jar and uploads it to Modrinth and CurseForge."
+    if (curseforgeProjectId == null) {
+        doFirst {
+            throw GradleException("Set curseforgeProjectId in gradle.properties to publish to CurseForge.")
+        }
+    }
+    dependsOn(tasks.build, tasks.modrinth, tasks.named("publishCurseForge"))
+}
+
+// endregion

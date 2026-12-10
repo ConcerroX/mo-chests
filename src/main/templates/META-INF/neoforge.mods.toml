@@ -1,15 +1,15 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
-#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/"
+issueTrackerURL="https://github.com/ConcerroX/mo-chests/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
-#updateJSONURL="https://change.me.example.invalid/updates.json"
-#displayURL="https://change.me.to.your.mods.homepage.example.invalid/"
-#logoFile="examplemod.png"
+updateJSONURL="https://api.modrinth.com/updates/${mod_slug}/forge_updates.json?neoforge=only"
+displayURL="https://modrinth.com/mod/${mod_slug}"
+logoFile="logo.png"
 #credits=""
 authors = "${mod_authors}"
 description = '''${mod_description}'''

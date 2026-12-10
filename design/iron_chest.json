@@ -1,0 +1,307 @@
+{
+  "credit": "Mo' Chests - single chest geometry derived from ChestRenderer#createSingleBodyLayer",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "0": "mo_chests:entity/chest/iron",
+    "particle": "mo_chests:entity/chest/iron"
+  },
+  "elements": [
+    {
+      "name": "bottom",
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            43.0,
+            28.0,
+            33.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            28.0,
+            43.0,
+            42.0,
+            33.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            42.0,
+            43.0,
+            56.0,
+            33.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            43.0,
+            14.0,
+            33.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            19.0,
+            28.0,
+            33.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.0,
+            33.0,
+            28.0,
+            43.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "lid",
+      "from": [
+        1,
+        9,
+        0
+      ],
+      "to": [
+        15,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            19.0,
+            28.0,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            28.0,
+            19.0,
+            42.0,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            42.0,
+            19.0,
+            56.0,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            19.0,
+            14.0,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            0.0,
+            28.0,
+            14.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.0,
+            14.0,
+            28.0,
+            19.0
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "lock",
+      "from": [
+        7,
+        7,
+        14
+      ],
+      "to": [
+        9,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            5.0,
+            3.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            5.0,
+            4.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            5.0,
+            6.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            5.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            0.0,
+            3.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            3.0,
+            5.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        315,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        315,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  }
+}
