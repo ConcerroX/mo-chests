@@ -10,14 +10,14 @@ import com.lowdragmc.lowdraglib2.gui.ui.style.StylesheetManager
 import concerrox.mochests.registry.ModMenuTypes
 import concerrox.mochests.util.layoutStyle
 import concerrox.mochests.util.setContent
+import dev.vfyjxf.taffy.style.FlexDirection
+import dev.vfyjxf.taffy.style.FlexWrap
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerLevelAccess
 import net.minecraft.world.item.ItemStack
-import org.appliedenergistics.yoga.YogaFlexDirection
-import org.appliedenergistics.yoga.YogaWrap
 
 class MoChestBlockMenu(
     containerId: Int, inventory: Inventory, internal val blockEntityPair: Pair<MoChestBlockEntity, MoChestBlockEntity?>
@@ -94,8 +94,8 @@ class MoChestBlockMenu(
                         // todo: use scroll bar size property
                         maxHeight(ITEM_SLOT_SIZE * 10f)
                         width(ITEM_SLOT_SIZE * SLOT_COUNT_OF_ONE_ROW)
-                        flexDirection(YogaFlexDirection.ROW)
-                        wrap(YogaWrap.WRAP)
+                        flexDirection(FlexDirection.ROW)
+                        wrap(FlexWrap.WRAP)
                     }
                     verticalScroller {
                         it.layoutStyle {
